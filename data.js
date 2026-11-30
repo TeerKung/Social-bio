@@ -89,14 +89,14 @@ const DEFAULT_DATA = {
     {
       "id": "s4",
       "platform": "GitHub",
-      "username": "github.com/akinachan",
+      "username": "github.com/TeerKung",
       "url": "https://github.com/TeerKung",
       "comingSoon": false
     },
     {
       "id": "s5",
       "platform": "Discord Community",
-      "username": "Akinachan's Cyber Lounge",
+      "username": "Yunawa's Basement",
       "url": "#",
       "comingSoon": true
     }
