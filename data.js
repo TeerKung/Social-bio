@@ -1,0 +1,123 @@
+// ============================================================================
+// 📌 ข้อมูลหลักของเว็บไซต์ (DEFAULT_DATA)
+// เวลาแก้ไขจากหน้า admin.html แล้วกด "คัดลอกโค้ด data.js" ให้นำมาวางทับไฟล์นี้ทั้งหมด
+// ============================================================================
+const STORAGE_KEY = "yunawa_akinachan_site_data_v2";
+
+const DEFAULT_DATA = {
+  profile: {
+    displayName: "Akinachan",
+    discordTag: "akinachan.iv",
+    applicationId: "1576777531531722772",
+    bio: "✨ Welcome to my cyber space • Chilling & Gaming 🌌",
+    avatarUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80",
+    bannerUrl: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1000&auto=format&fit=crop&q=80",
+    timezone: "Asia/Bangkok",
+    timezoneLabel: "GMT+7 (Bangkok)",
+    enableFx: true
+  },
+  status: {
+    currentKey: "chilling",
+    presets: {
+      chilling: {
+        name: "Chilling",
+        details: "Akinachan | 🎧 Listening to music",
+        state: "🕒 Timezone: GMT+7 (Bangkok)",
+        badgeColor: "#38bdf8",
+        emoji: "🎧"
+      },
+      sleep: {
+        name: "Sleep",
+        details: "Akinachan | 💤 Sleeping tightly",
+        state: "🌙 Do Not Disturb • Back tomorrow",
+        badgeColor: "#a855f7",
+        emoji: "💤"
+      },
+      brb: {
+        name: "Brb",
+        details: "Akinachan | 🍜 Grabbing snacks",
+        state: "⏳ Away from keyboard for a bit",
+        badgeColor: "#facc15",
+        emoji: "🍜"
+      }
+    }
+  },
+  donate: {
+    title: "Donate Me 💎",
+    subtitle: "ซัพพอร์ตค่าขนม & กาแฟได้ที่นี่เลย ขอบคุณครับ!",
+    promptPay: "08X-XXX-XXXX (PromptPay / TrueMoney)",
+    donateUrl: "https://tipme.in.th/"
+  },
+  partners: [
+    {
+      id: "p1",
+      name: "My Special Partner",
+      tag: "@partner.iv",
+      role: "💖 Special Partner",
+      avatar: "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=300&auto=format&fit=crop&q=80",
+      bio: "คนสำคัญและพาร์ทเนอร์หลัก แวะไปติดตามกันได้นะ ✨",
+      url: "https://discord.com/users/1576777531531722772"
+    },
+    {
+      id: "p2",
+      name: "Best Friend Forever",
+      tag: "@bestie.gg",
+      role: "⚡ Duo Gaming Partner",
+      avatar: "https://images.unsplash.com/photo-1563089145-599997674d42?w=300&auto=format&fit=crop&q=80",
+      bio: "เพื่อนเล่นเกมแรงค์ดึกๆ ทุกคืน",
+      url: "https://discord.com/"
+    }
+  ],
+  socials: [
+    {
+      id: "s1",
+      platform: "Instagram",
+      username: "@akinachan.iv",
+      url: "https://instagram.com/",
+      comingSoon: false
+    },
+    {
+      id: "s2",
+      platform: "YouTube",
+      username: "Akinachan Official",
+      url: "https://youtube.com/",
+      comingSoon: false
+    },
+    {
+      id: "s3",
+      platform: "TikTok",
+      username: "@akinachan.tiktok",
+      url: "https://tiktok.com/",
+      comingSoon: false
+    },
+    {
+      id: "s4",
+      platform: "GitHub",
+      username: "github.com/akinachan",
+      url: "https://github.com/",
+      comingSoon: false
+    },
+    {
+      id: "s5",
+      platform: "Discord Community",
+      username: "Akinachan's Cyber Lounge",
+      url: "#",
+      comingSoon: true
+    }
+  ]
+};
+
+function loadSiteData() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved ? JSON.parse(saved) : DEFAULT_DATA;
+  } catch (e) {
+    return DEFAULT_DATA;
+  }
+}
+
+function saveSiteData(newData) {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(newData));
+  } catch (e) {}
+}
