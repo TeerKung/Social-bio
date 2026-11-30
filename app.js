@@ -17,7 +17,7 @@ function PublicApp() {
   const [showDonateModal, setShowDonateModal] = useState(false);
   const [showComingSoonModal, setShowComingSoonModal] = useState(null);
 
-  // สถานะสดจาก Discord Lanyard API
+  // สถานะสดจาก Discord Lanyard WebSocket
   const [discordStatus, setDiscordStatus] = useState(null);
 
   useEffect(() => {
@@ -45,23 +45,60 @@ function PublicApp() {
     return () => clearInterval(timer);
   }, [data.profile.timezone]);
 
-  // 2. ดึงสถานะสดจาก Discord (ผ่าน Lanyard API)
+  // 2. เชื่อมต่อ Lanyard ผ่าน WebSocket เพื่อรับข้อมูลแบบ Real-time
   useEffect(() => {
     if (!data.profile.discordId || data.profile.discordId === "738929477140217886") return;
 
-    const fetchDiscord = async () => {
-      try {
-        const res = await fetch(`https://api.lanyard.rest/v1/users/${data.profile.discordId}`);
-        const json = await res.json();
-        if (json.success) {
-          setDiscordStatus(json.data);
-        }
-      } catch (e) {}
+    let ws;
+    let heartbeatTimer;
+
+    const connectWebSocket = () => {
+      ws = new WebSocket("wss://api.lanyard.rest/socket");
+
+      ws.onopen = () => {
+        // ส่งข้อความขอ Subscribe ข้อมูลของผู้ใช้นี้
+        ws.send(
+          JSON.stringify({
+            op: 2,
+            d: {
+              subscribe_to_id: data.profile.discordId
+            }
+          })
+        );
+      };
+
+      ws.onmessage = (event) => {
+        try {
+          const message = JSON.parse(event.data);
+          // op 1 คือ Hello (ได้รับ heartbeat interval), op 0 คือ Event ข้อมูลอัปเดต
+          if (message.op === 1) {
+            const heartbeatInterval = message.d.heartbeat_interval;
+            heartbeatTimer = setInterval(() => {
+              if (ws.readyState === WebSocket.OPEN) {
+                ws.send(JSON.stringify({ op: 3 })); // ส่ง Heartbeat ping ไปเลี้ยงการเชื่อมต่อ
+              }
+            }, heartbeatInterval);
+          } else if (message.op === 0 && message.t === "INIT_STATE") {
+            setDiscordStatus(message.d);
+          } else if (message.op === 0 && message.t === "PRESENCE_UPDATE") {
+            setDiscordStatus(message.d);
+          }
+        } catch (e) {}
+      };
+
+      ws.onclose = () => {
+        clearInterval(heartbeatTimer);
+        // ลองเชื่อมต่อใหม่หลังจากผ่านไป 3 วินาที หากหลุดการเชื่อมต่อ
+        setTimeout(connectWebSocket, 3000);
+      };
     };
 
-    fetchDiscord();
-    const interval = setInterval(fetchDiscord, 10000); // เช็กสถานะทุก 10 วินาที
-    return () => clearInterval(interval);
+    connectWebSocket();
+
+    return () => {
+      if (ws) ws.close();
+      clearInterval(heartbeatTimer);
+    };
   }, [data.profile.discordId]);
 
   const triggerToast = (msg) => {
@@ -91,9 +128,8 @@ function PublicApp() {
     }
   };
 
-  // เช็กสถานะ Discord สำหรับแสดงสีจุดสถานะ
   const getDiscordStatusColor = () => {
-    if (!discordStatus) return "#38bdf8"; // ค่าเริ่มต้น
+    if (!discordStatus) return "#38bdf8";
     switch (discordStatus.discord_status) {
       case "online": return "#23a55a";
       case "idle": return "#f0b232";
@@ -104,7 +140,6 @@ function PublicApp() {
 
   return (
     <div className="min-h-screen relative overflow-hidden bg-gradient-to-b from-[#0b0416] via-[#170930] to-[#090312] text-white flex flex-col justify-between">
-      {/* Ambient Light Blue & Deep Purple FX */}
       {data.profile.enableFx && (
         <div className="pointer-events-none fixed inset-0 overflow-hidden z-0">
           <div className="absolute -top-28 -left-28 w-96 h-96 rounded-full bg-[#38bdf8]/20 blur-[120px]" />
@@ -126,7 +161,6 @@ function PublicApp() {
         </div>
       )}
 
-      {/* Toast Notification */}
       {toastMsg && (
         <div className="fixed bottom-6 right-6 z-50 bg-white text-[#15082c] font-semibold px-5 py-3 rounded-2xl shadow-[0_0_25px_rgba(56,189,248,0.65)] border-2 border-[#38bdf8] flex items-center gap-2 animate-bounce">
           <span>✨</span>
@@ -135,7 +169,6 @@ function PublicApp() {
       )}
 
       <div>
-        {/* Top Navigation */}
         <header className="relative z-20 max-w-xl mx-auto pt-5 px-4 flex items-center justify-between">
           <div className="inline-flex p-1 rounded-2xl bg-[#160a2c]/80 backdrop-blur-md border border-[#38bdf8]/30 shadow-[0_0_15px_rgba(56,189,248,0.15)]">
             <button
@@ -164,11 +197,9 @@ function PublicApp() {
           </div>
         </header>
 
-        {/* Main Content */}
         <main className="relative z-10 max-w-xl mx-auto mt-5 px-4 pb-10">
           {activeTab === "home" ? (
             <div className="space-y-4">
-              {/* 1. DISCORD PROFILE */}
               <section className="rounded-3xl overflow-hidden glass-card">
                 <div className="relative h-36 w-full bg-[#241046]">
                   <img
@@ -216,7 +247,6 @@ function PublicApp() {
                 </div>
               </section>
 
-              {/* 2. STATUS */}
               <section className="rounded-3xl p-5 glass-card">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-xs font-bold uppercase tracking-wider text-[#38bdf8]">
@@ -264,7 +294,6 @@ function PublicApp() {
                 </div>
               </section>
 
-              {/* 3. DONATE ME */}
               <section className="rounded-3xl p-5 bg-gradient-to-r from-[#1f0d3d]/90 via-[#2a1252]/90 to-[#162247]/90 backdrop-blur-xl border border-[#38bdf8]/45 shadow-[0_0_25px_rgba(56,189,248,0.18)] flex items-center justify-between gap-4">
                 <div>
                   <h2 className="text-base font-bold text-white">{data.donate.title}</h2>
@@ -278,7 +307,6 @@ function PublicApp() {
                 </button>
               </section>
 
-              {/* 4. MY PARTNER PREVIEW */}
               <section className="rounded-3xl p-5 glass-card">
                 <div className="flex items-center justify-between mb-3">
                   <div>
@@ -324,7 +352,6 @@ function PublicApp() {
                 </div>
               </section>
 
-              {/* 5. MY SOCIAL MEDIA LINKS */}
               <section className="rounded-3xl p-5 glass-card">
                 <h2 className="text-sm font-bold uppercase tracking-wider text-[#38bdf8] mb-3">
                   🌐 My Social Media Links
@@ -375,7 +402,6 @@ function PublicApp() {
               </section>
             </div>
           ) : (
-            /* TAB 2: MY PARTNERS DIRECTORY */
             <section className="rounded-3xl p-6 glass-card">
               <div className="flex items-center justify-between mb-4">
                 <div>
@@ -428,14 +454,12 @@ function PublicApp() {
         </main>
       </div>
 
-      {/* COPYRIGHT FOOTER */}
       <footer className="relative z-10 text-center py-6 border-t border-[#38bdf8]/15 bg-[#090312]/60 backdrop-blur-md">
         <p className="text-xs text-sky-200/70 tracking-wide">
           © Copyright by <span className="text-[#38bdf8] font-semibold">Yunawa Studio</span>. All Rights Reserved.
         </p>
       </footer>
 
-      {/* MODAL: DONATE ME */}
       {showDonateModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="max-w-sm w-full rounded-3xl p-6 bg-[#170930] border-2 border-[#38bdf8] shadow-[0_0_35px_rgba(56,189,248,0.4)] text-center space-y-4">
@@ -474,7 +498,6 @@ function PublicApp() {
         </div>
       )}
 
-      {/* MODAL: COMING SOON */}
       {showComingSoonModal && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="max-w-sm w-full rounded-3xl p-6 bg-[#170930] border-2 border-[#38bdf8] shadow-[0_0_35px_rgba(56,189,248,0.45)] text-center space-y-4">
