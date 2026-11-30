@@ -1,14 +1,10 @@
-// ============================================================================
-// 📌 ข้อมูลหลักของเว็บไซต์ (DEFAULT_DATA)
-// เวลาแก้ไขจากหน้า admin.html แล้วกด "คัดลอกโค้ด data.js" ให้นำมาวางทับไฟล์นี้ทั้งหมด
-// ============================================================================
 const STORAGE_KEY = "yunawa_akinachan_site_data_v2";
 
 const DEFAULT_DATA = {
   profile: {
     displayName: "Akinachan",
     discordTag: "akinachan.iv",
-    applicationId: "1576777531531722772",
+    discordId: "738929477140217886", // 👈 ใส่ Discord User ID ของคุณตรงนี้ (คลิกขวาที่โปรไฟล์ตัวเองใน Discord > Copy User ID)
     bio: "✨ Welcome to my cyber space • Chilling & Gaming 🌌",
     avatarUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80",
     bannerUrl: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1000&auto=format&fit=crop&q=80",
@@ -57,15 +53,6 @@ const DEFAULT_DATA = {
       avatar: "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=300&auto=format&fit=crop&q=80",
       bio: "คนสำคัญและพาร์ทเนอร์หลัก แวะไปติดตามกันได้นะ ✨",
       url: "https://discord.com/users/1576777531531722772"
-    },
-    {
-      id: "p2",
-      name: "Best Friend Forever",
-      tag: "@bestie.gg",
-      role: "⚡ Duo Gaming Partner",
-      avatar: "https://images.unsplash.com/photo-1563089145-599997674d42?w=300&auto=format&fit=crop&q=80",
-      bio: "เพื่อนเล่นเกมแรงค์ดึกๆ ทุกคืน",
-      url: "https://discord.com/"
     }
   ],
   socials: [
