@@ -17,7 +17,11 @@ function PublicApp() {
   const [showDonateModal, setShowDonateModal] = useState(false);
   const [showComingSoonModal, setShowComingSoonModal] = useState(null);
 
+  // สถานะสดจาก Discord Lanyard API
+  const [discordStatus, setDiscordStatus] = useState(null);
+
   useEffect(() => {
+    // 1. อัปเดตนาฬิกาเรียลไทม์
     const updateClock = () => {
       try {
         const now = new Date();
@@ -40,6 +44,25 @@ function PublicApp() {
     }, 1000);
     return () => clearInterval(timer);
   }, [data.profile.timezone]);
+
+  // 2. ดึงสถานะสดจาก Discord (ผ่าน Lanyard API)
+  useEffect(() => {
+    if (!data.profile.discordId || data.profile.discordId === "738929477140217886") return;
+
+    const fetchDiscord = async () => {
+      try {
+        const res = await fetch(`https://api.lanyard.rest/v1/users/${data.profile.discordId}`);
+        const json = await res.json();
+        if (json.success) {
+          setDiscordStatus(json.data);
+        }
+      } catch (e) {}
+    };
+
+    fetchDiscord();
+    const interval = setInterval(fetchDiscord, 10000); // เช็กสถานะทุก 10 วินาที
+    return () => clearInterval(interval);
+  }, [data.profile.discordId]);
 
   const triggerToast = (msg) => {
     setToastMsg(msg);
@@ -65,6 +88,17 @@ function PublicApp() {
     if (item.comingSoon) {
       e.preventDefault();
       setShowComingSoonModal(item);
+    }
+  };
+
+  // เช็กสถานะ Discord สำหรับแสดงสีจุดสถานะ
+  const getDiscordStatusColor = () => {
+    if (!discordStatus) return "#38bdf8"; // ค่าเริ่มต้น
+    switch (discordStatus.discord_status) {
+      case "online": return "#23a55a";
+      case "idle": return "#f0b232";
+      case "dnd": return "#f23f43";
+      default: return "#80848e";
     }
   };
 
@@ -154,14 +188,14 @@ function PublicApp() {
                   <div className="flex items-end justify-between">
                     <div className="relative inline-block">
                       <img
-                        src={data.profile.avatarUrl}
+                        src={discordStatus && discordStatus.discord_user ? `https://cdn.discordapp.com/avatars/${discordStatus.discord_user.id}/${discordStatus.discord_user.avatar}.png?size=128` : data.profile.avatarUrl}
                         alt={data.profile.displayName}
                         className="w-24 h-24 rounded-full object-cover border-4 border-[#160a2c] ring-2 ring-[#38bdf8] shadow-[0_0_20px_rgba(56,189,248,0.45)]"
                       />
                       <span
-                        style={{ backgroundColor: activePreset.badgeColor }}
+                        style={{ backgroundColor: getDiscordStatusColor() }}
                         className="absolute bottom-1 right-1 w-6 h-6 rounded-full border-4 border-[#160a2c]"
-                        title={activePreset.name}
+                        title={discordStatus ? discordStatus.discord_status : "online"}
                       />
                     </div>
                     <button
@@ -175,7 +209,7 @@ function PublicApp() {
 
                   <div className="mt-3">
                     <h1 className="text-2xl font-bold tracking-wide bg-gradient-to-r from-white via-sky-200 to-[#38bdf8] bg-clip-text text-transparent">
-                      {data.profile.displayName}
+                      {discordStatus && discordStatus.discord_user ? discordStatus.discord_user.global_name || discordStatus.discord_user.username : data.profile.displayName}
                     </h1>
                     <p className="text-sm text-sky-100/80 mt-1">{data.profile.bio}</p>
                   </div>
@@ -208,14 +242,20 @@ function PublicApp() {
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-semibold text-[#38bdf8]">Playing</span>
                       <span className="text-sm font-bold text-white truncate">
-                        {activePreset.name}
+                        {discordStatus && discordStatus.activities && discordStatus.activities.length > 0 
+                          ? discordStatus.activities[0].name 
+                          : activePreset.name}
                       </span>
                     </div>
                     <p className="text-xs text-sky-100/90 truncate mt-0.5">
-                      {activePreset.details}
+                      {discordStatus && discordStatus.activities && discordStatus.activities.length > 0
+                        ? discordStatus.activities[0].details || activePreset.details
+                        : activePreset.details}
                     </p>
                     <p className="text-xs text-sky-200/70 truncate">
-                      {activePreset.state}
+                      {discordStatus && discordStatus.activities && discordStatus.activities.length > 0
+                        ? discordStatus.activities[0].state || activePreset.state
+                        : activePreset.state}
                     </p>
                     <p className="text-[11px] text-[#38bdf8] font-mono mt-1">
                       ● {formatElapsed(elapsedSeconds)}
