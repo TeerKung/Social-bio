@@ -2,12 +2,12 @@ const STORAGE_KEY = "yunawa_akinachan_site_data_v2";
 
 const DEFAULT_DATA = {
   profile: {
-    displayName: "Akinachan",
+    displayName: "Akina Yuuna",
     discordTag: "akinachan.iv",
     discordId: "738929477140217886", // 👈 ใส่ Discord User ID ของคุณตรงนี้ (คลิกขวาที่โปรไฟล์ตัวเองใน Discord > Copy User ID)
     bio: "✨ Welcome to my cyber space • Chilling & Gaming 🌌",
-    avatarUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=400&auto=format&fit=crop&q=80",
-    bannerUrl: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=1000&auto=format&fit=crop&q=80",
+    avatarUrl: "https://cdn.discordapp.com/attachments/1231644472496881724/1576942708964986931/5c3e32943bfe047f.jpg?ex=6b0ec1d7&is=6b0d7057&hm=0d7b8bdd474493e3f5d01311c037fadb0d8ca464047d4d4cfde80e0bbb323873&",
+    bannerUrl: "https://cdn.discordapp.com/attachments/1231644472496881724/1576942943313465484/MadoHomu_Official_Art.jpg?ex=6b0ec20f&is=6b0d708f&hm=9a315b5c35d05e941fb1839c193e5c2cb5648768357a47c632ccfaf8d046af34&",
     timezone: "Asia/Bangkok",
     timezoneLabel: "GMT+7 (Bangkok)",
     enableFx: true
