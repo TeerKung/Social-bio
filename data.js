@@ -41,27 +41,27 @@ const DEFAULT_DATA = {
   "donate": {
     "title": "Donate Me 💎",
     "subtitle": "ซัพพอร์ตค่าขนม & กาแฟได้ที่นี่เลย ขอบคุณครับ!",
-    "promptPay": "08X-XXX-XXXX (PromptPay / TrueMoney)",
-    "donateUrl": "https://tipme.in.th/"
+    "promptPay": "098-408-8973",
+    "donateUrl": "https://easydonate.app/TeerKung"
   },
   "partners": [
     {
-      "id": "p1",
-      "name": "My Special Partner",
-      "tag": "@partner.iv",
-      "role": "💖 Special Partner",
-      "avatar": "https://images.unsplash.com/photo-1579783902614-a3fb3927b675?w=300&auto=format&fit=crop&q=80",
-      "bio": "คนสำคัญและพาร์ทเนอร์หลัก แวะไปติดตามกันได้นะ ✨",
-      "url": "https://discord.com/users/1576777531531722772"
+      "name": "🏫 Akatsuki High School",
+      "tag": "@akatsukihigh",
+      "role": "✨ AKTS Staff",
+      "avatar": "https://cdn.discordapp.com/attachments/1231644472496881724/1576949818016661554/noFilter.webp?ex=6b0ec876&is=6b0d76f6&hm=8069a6b043ba6f27a41925e46a28ff7b60404f9d77349dec7b501d4628615a81&",
+      "bio": "Discord Server ที่เป็นกันเองและสนุกสนาน เพราะมีกิจกรรมมากมาย ",
+      "url": "https://discord.gg/YpHXNAF7pE",
+      "id": "p_1796044543589"
     },
     {
-      "id": "p2",
-      "name": "Best Friend Forever",
-      "tag": "@bestie.gg",
-      "role": "⚡ Duo Gaming Partner",
-      "avatar": "https://images.unsplash.com/photo-1563089145-599997674d42?w=300&auto=format&fit=crop&q=80",
-      "bio": "เพื่อนเล่นเกมแรงค์ดึกๆ ทุกคืน",
-      "url": "https://discord.com/"
+      "name": "ZMTBS Community",
+      "tag": "@zmtbs",
+      "role": "🔮 Server Admin",
+      "avatar": "https://cdn.discordapp.com/attachments/1503866099404505198/1560296766174134464/nobg-icon.png?ex=6b0e2f59&is=6b0cddd9&hm=961dfd2a0a7851cc8bb8a00395533c6326daa8327e9db1d8bed271159704f706&",
+      "bio": "Minecraft Server เล็กที่สามารถมาแวะกันได้ มีทั้ง สายชิลล์ และ สายบู้",
+      "url": "https://zmtbs.qzz.io",
+      "id": "p_1796044690535"
     }
   ],
   "socials": [
