@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบหลังบ้าน · Yuunawa Studio Admin</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Live Blurred Background Preview -->
+  <div class="bg-layer" aria-hidden="true">
+    <div id="bg-image-layer" class="bg-image"></div>
+    <div class="bg-tint"></div>
+  </div>
+
+  <header class="top-bar" style="max-width:1080px;">
+    <div class="studio-mark">
+      <span class="bow-icon" id="admin-header-bow" aria-hidden="true"></span>
+      <span>Yuunawa Studio · ระบบหลังบ้าน</span>
+    </div>
+
+    <div class="top-actions">
+      <span id="draft-pill" class="draft-pill">มี Draft ที่ยังไม่เผยแพร่</span>
+      <a href="index.html" class="pill-btn pill-btn--ink">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span>ดูหน้าบ้าน (Storefront)</span>
+      </a>
+    </div>
+  </header>
+
+  <main class="admin-shell">
+    <aside class="admin-sidebar" role="tablist" aria-label="เมนูหลังบ้าน">
+      <div class="admin-sidebar-title">การจัดการเว็บ</div>
+      <button type="button" class="nav-tab" role="tab" id="tab-theme" aria-controls="panel-theme" aria-selected="true">รูปภาพ พื้นหลัง &amp; สีธีม</button>
+      <button type="button" class="nav-tab" role="tab" id="tab-profile" aria-controls="panel-profile" aria-selected="false">ข้อมูลโปรไฟล์</button>
+      <button type="button" class="nav-tab" role="tab" id="tab-discord" aria-controls="panel-discord" aria-selected="false">Discord Activity</button>
+      <button type="button" class="nav-tab" role="tab" id="tab-socials" aria-controls="panel-socials" aria-selected="false">ลิงก์โซเชียล</button>
+      <button type="button" class="nav-tab" role="tab" id="tab-partners" aria-controls="panel-partners" aria-selected="false">พาร์ทเนอร์</button>
+      <button type="button" class="nav-tab" role="tab" id="tab-github" aria-controls="panel-github" aria-selected="false">เชื่อมต่อ GitHub &amp; บันทึก</button>
+    </aside>
+
+    <section class="admin-main">
+      <!-- Tab 1: Assets, Blurred BG & Color Sync -->
+      <section class="tab-panel" id="panel-theme" role="tabpanel" aria-labelledby="tab-theme">
+        <h1 class="panel-heading">รูปภาพ พื้นหลังเบลอ &amp; ซิงค์สีธีม</h1>
+        <p class="panel-sub">เลือกรูปโปรไฟล์และภาพพื้นหลังได้ทันทีจากโฟลเดอร์ <code>assets/</code> หรือเลือกไฟล์ภาพใหม่จากเครื่อง</p>
+
+        <div class="control-card">
+          <div class="panel-section-head" style="margin-bottom:12px;">
+            <h2 style="margin:0;font-size:0.98rem;">คลังภาพในโฟลเดอร์ assets/</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <label class="btn btn--primary btn--sm" style="margin:0;">
+                + เลือกรูปจากเครื่อง (เพิ่มเข้าคลัง)
+                <input type="file" id="asset-upload-input" accept="image/*" hidden>
+              </label>
+              <button type="button" id="clear-bg-btn" class="btn btn--sm">ปิดภาพพื้นหลัง</button>
+            </div>
+          </div>
+          <p id="upload-hint" style="margin-bottom:12px;">
+            เลือกรูปเพื่อตั้งเป็น <strong>โปรไฟล์</strong> หรือ <strong>พื้นหลัง</strong> ได้เลย หากตั้งค่า GitHub Token ไว้ ระบบจะอัปโหลดรูปใหม่เข้าโฟลเดอร์ <code>assets/</code> บน GitHub ให้อัตโนมัติ
+          </p>
+          <div id="asset-gallery" class="asset-grid"></div>
+        </div>
+
+        <div class="control-card">
+          <h3>ซิงค์สีธีมจากรูปโปรไฟล์ (Auto Color Sync)</h3>
+          <div class="switch-row">
+            <label for="th-sync-avatar">ดูดสีหลักจากรูปโปรไฟล์มาปรับสีธีมเว็บอัตโนมัติ</label>
+            <input type="checkbox" id="th-sync-avatar">
+          </div>
+          <div class="swatch-row">
+            <div id="active-color-swatch" class="color-swatch" title="สีธีมที่ใช้งานอยู่ปัจจุบัน"></div>
+            <div style="flex:1;min-width:180px;">
+              <div style="font-size:0.84rem;font-weight:700;" id="active-color-label">กำลังคำนวณสีจากรูปโปรไฟล์...</div>
+              <div class="hint">หากปิด Auto Sync หรือใช้รูปนอกโดเมน สามารถเลือกสีสำรองเองได้ด้านขวา</div>
+            </div>
+            <label style="display:inline-flex;align-items:center;gap:8px;font-size:0.82rem;font-weight:600;">
+              สีสำรอง:
+              <input type="color" id="th-accent-color" value="#5E90DC" style="width:44px;height:34px;padding:2px;border-radius:8px;border:1px solid var(--border-strong);background:#fff;cursor:pointer;">
+            </label>
+          </div>
+        </div>
+
+        <div class="control-card">
+          <h3>ตั้งค่าความเบลอพื้นหลัง (Blurred Background)</h3>
+          <div class="form-grid">
+            <div class="field">
+              <label for="th-bg-blur">ระดับความเบลอภาพพื้นหลัง (Blur)</label>
+              <div class="range-row">
+                <input type="range" id="th-bg-blur" min="0" max="32" step="1" value="14">
+                <span class="range-val" id="th-bg-blur-val">14px</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="th-bg-tint">ความเข้มฟิล์มสีทับพื้นหลัง (Tint)</label>
+              <div class="range-row">
+                <input type="range" id="th-bg-tint" min="0" max="88" step="2" value="52">
+                <span class="range-val" id="th-bg-tint-val">52%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 2: Profile -->
+      <section class="tab-panel" id="panel-profile" role="tabpanel" aria-labelledby="tab-profile" hidden>
+        <h1 class="panel-heading">ข้อมูลโปรไฟล์</h1>
+        <p class="panel-sub">ปรับข้อความบนหน้าต่างโปรไฟล์และส่วนท้ายของหน้าเว็บ</p>
+        <form id="profile-form" class="form-grid" novalidate>
+          <div class="field">
+            <label for="pf-name">ชื่อหลัก (Display Name)</label>
+            <input type="text" id="pf-name" required maxlength="60" data-error="pf-name-err">
+            <div id="pf-name-err" class="error-msg">กรุณากรอกชื่อหลัก</div>
+          </div>
+          <div class="field">
+            <label for="pf-studio">ชื่อสตูดิโอ / แบรนด์</label>
+            <input type="text" id="pf-studio" required maxlength="60" data-error="pf-studio-err">
+            <div id="pf-studio-err" class="error-msg">กรุณากรอกชื่อสตูดิโอ</div>
+          </div>
+          <div class="field field--full">
+            <label for="pf-tagline">คำโปรย (Tagline)</label>
+            <input type="text" id="pf-tagline" maxlength="120">
+          </div>
+          <div class="field field--full">
+            <label for="pf-bio">คำอธิบายตัวตน (Bio)</label>
+            <textarea id="pf-bio" maxlength="280"></textarea>
+          </div>
+          <div class="field">
+            <label for="pf-status">ข้อความป้ายสถานะ (Status Pill)</label>
+            <input type="text" id="pf-status" maxlength="40" placeholder="เช่น Open for Collabs">
+          </div>
+          <div class="field">
+            <label for="pf-monogram">อักษรย่อ (ใช้เมื่อไม่ได้ใส่รูป)</label>
+            <input type="text" id="pf-monogram" maxlength="3" placeholder="AY">
+          </div>
+          <div class="field field--full">
+            <label for="pf-avatar">พาธหรือ URL รูปโปรไฟล์</label>
+            <span class="hint" id="pf-avatar-hint">เลือกจากแท็บ "รูปภาพ พื้นหลัง &amp; สีธีม" หรือพิมพ์พาธเอง เช่น assets/akina-package.jpg</span>
+            <input type="text" id="pf-avatar" aria-describedby="pf-avatar-hint">
+          </div>
+          <div class="field">
+            <label for="pf-credits">ข้อความลิขสิทธิ์ด้านล่าง</label>
+            <input type="text" id="pf-credits" maxlength="90">
+          </div>
+          <div class="field">
+            <label for="pf-spec">ข้อความสเปกกล่องด้านล่าง</label>
+            <input type="text" id="pf-spec" maxlength="90">
+          </div>
+          <div class="field field--full" style="align-items:flex-end;">
+            <button type="submit" class="btn btn--primary">บันทึกข้อมูลโปรไฟล์ (Draft)</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tab 3: Discord Activity -->
+      <section class="tab-panel" id="panel-discord" role="tabpanel" aria-labelledby="tab-discord" hidden>
+        <h1 class="panel-heading">Discord Activity</h1>
+        <p class="panel-sub">แสดงสถานะและกิจกรรม Discord แบบ Real-time (Spotify, เกมที่เล่น, Custom Status) ผ่าน Lanyard API ฟรี</p>
+
+        <div class="control-card">
+          <div class="switch-row">
+            <label for="dc-enabled">เปิดแสดงการ์ด Discord Activity บนหน้าแรก</label>
+            <input type="checkbox" id="dc-enabled">
+          </div>
+          <form id="discord-form" class="form-grid" novalidate>
+            <div class="field">
+              <label for="dc-username">Discord Username</label>
+              <input type="text" id="dc-username" required placeholder="akinachan.iv" data-error="dc-username-err">
+              <div id="dc-username-err" class="error-msg">กรุณากรอก Discord Username</div>
+            </div>
+            <div class="field">
+              <label for="dc-userid">Discord User ID (ตัวเลข 17–20 หลัก สำหรับดึง Activity สด)</label>
+              <span class="hint" id="dc-userid-hint">เปิด Developer Mode ใน Discord → คลิกขวาโปรไฟล์ตัวเอง → Copy User ID และเข้าเซิร์ฟเวอร์ discord.gg/lanyard</span>
+              <input type="text" id="dc-userid" pattern="^\d{17,20}$" aria-describedby="dc-userid-hint" placeholder="เช่น 123456789012345678" data-error="dc-userid-err">
+              <div id="dc-userid-err" class="error-msg">User ID ต้องเป็นตัวเลข 17–20 หลัก หรือเว้นว่างไว้เพื่อใช้โหมดโปรไฟล์ปกติ</div>
+            </div>
+            <div class="field field--full">
+              <label for="dc-fallback">ข้อความสถานะสำรอง (แสดงเมื่อออฟไลน์หรือยังไม่ได้ใส่ User ID)</label>
+              <input type="text" id="dc-fallback" maxlength="120">
+            </div>
+            <div class="field field--full" style="align-items:flex-end;">
+              <button type="submit" class="btn btn--primary">บันทึกการตั้งค่า Discord</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="control-card">
+          <h3>ตัวอย่างการ์ด Discord Activity</h3>
+          <div id="discord-preview-mount"></div>
+        </div>
+      </section>
+
+      <!-- Tab 4: Social Links -->
+      <section class="tab-panel" id="panel-socials" role="tabpanel" aria-labelledby="tab-socials" hidden>
+        <div class="panel-section-head">
+          <div>
+            <h1 class="panel-heading">ลิงก์โซเชียลมีเดีย</h1>
+            <p class="panel-sub" style="margin-bottom:0;">เพิ่ม แก้ไข ซ่อน หรือสลับลำดับช่องทางติดต่อ</p>
+          </div>
+          <button type="button" id="add-social-btn" class="btn btn--primary btn--sm">+ เพิ่มลิงก์ใหม่</button>
+        </div>
+        <div id="admin-social-list" class="admin-list"></div>
+
+        <form id="social-editor-form" class="editor-card" hidden novalidate>
+          <h3 id="social-editor-title">เพิ่มลิงก์โซเชียล</h3>
+          <input type="hidden" id="se-id">
+          <div class="form-grid">
+            <div class="field">
+              <label for="se-platform">แพลตฟอร์ม</label>
+              <select id="se-platform" required></select>
+            </div>
+            <div class="field">
+              <label for="se-label">ชื่อที่แสดง</label>
+              <input type="text" id="se-label" required maxlength="40" data-error="se-label-err">
+              <div id="se-label-err" class="error-msg">กรุณากรอกชื่อที่แสดง</div>
+            </div>
+            <div class="field">
+              <label for="se-handle">ชื่อบัญชี / คำอธิบายย่อย</label>
+              <input type="text" id="se-handle" maxlength="60">
+            </div>
+            <div class="field">
+              <label for="se-badge">ป้ายกำกับ (Badge ไม่บังคับ)</label>
+              <input type="text" id="se-badge" maxlength="16" placeholder="เช่น NEW, MAIN">
+            </div>
+            <div class="field field--full">
+              <label for="se-url">ลิงก์ปลายทาง (URL)</label>
+              <span class="hint" id="se-url-hint">ขึ้นต้นด้วย https:// หรือ mailto:</span>
+              <input type="url" id="se-url" required aria-describedby="se-url-hint" data-error="se-url-err">
+              <div id="se-url-err" class="error-msg">กรุณากรอก URL ให้ถูกต้อง</div>
+            </div>
+          </div>
+          <div class="editor-actions">
+            <button type="button" id="se-cancel" class="btn btn--sm">ยกเลิก</button>
+            <button type="submit" class="btn btn--primary btn--sm">บันทึกรายการนี้</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tab 5: Partners -->
+      <section class="tab-panel" id="panel-partners" role="tabpanel" aria-labelledby="tab-partners" hidden>
+        <div class="panel-section-head">
+          <div>
+            <h1 class="panel-heading">พาร์ทเนอร์และผู้สนับสนุน</h1>
+            <p class="panel-sub" style="margin-bottom:0;">จัดการรายการพาร์ทเนอร์ สปอนเซอร์ และสตูดิโอที่ร่วมงาน</p>
+          </div>
+          <button type="button" id="add-partner-btn" class="btn btn--primary btn--sm">+ เพิ่มพาร์ทเนอร์</button>
+        </div>
+        <div id="admin-partner-list" class="admin-list"></div>
+
+        <form id="partner-editor-form" class="editor-card" hidden novalidate>
+          <h3 id="partner-editor-title">เพิ่มพาร์ทเนอร์</h3>
+          <input type="hidden" id="pe-id">
+          <div class="form-grid">
+            <div class="field">
+              <label for="pe-name">ชื่อพาร์ทเนอร์</label>
+              <input type="text" id="pe-name" required maxlength="50" data-error="pe-name-err">
+              <div id="pe-name-err" class="error-msg">กรุณากรอกชื่อพาร์ทเนอร์</div>
+            </div>
+            <div class="field">
+              <label for="pe-tier">ประเภท / ระดับพาร์ทเนอร์</label>
+              <input type="text" id="pe-tier" required maxlength="36" data-error="pe-tier-err">
+              <div id="pe-tier-err" class="error-msg">กรุณากรอกประเภทพาร์ทเนอร์</div>
+            </div>
+            <div class="field field--full">
+              <label for="pe-desc">คำอธิบายสั้นๆ</label>
+              <textarea id="pe-desc" maxlength="180"></textarea>
+            </div>
+            <div class="field field--full">
+              <label for="pe-url">ลิงก์เว็บไซต์พาร์ทเนอร์</label>
+              <input type="url" id="pe-url" required data-error="pe-url-err">
+              <div id="pe-url-err" class="error-msg">กรุณากรอก URL ให้ถูกต้อง</div>
+            </div>
+            <div class="field">
+              <label for="pe-logo">URL หรือพาธโลโก้ (ไม่บังคับ)</label>
+              <input type="text" id="pe-logo" placeholder="assets/partner.png หรือ https://...">
+            </div>
+            <div class="field">
+              <label for="pe-monogram">อักษรย่อ &amp; สีพื้น</label>
+              <div style="display:flex;gap:8px;">
+                <input type="text" id="pe-monogram" maxlength="3" placeholder="YS" style="flex:1;">
+                <input type="color" id="pe-accent" value="#6B9CE3" aria-label="สีพื้นหลังโลโก้" style="width:52px;padding:4px;">
+              </div>
+            </div>
+          </div>
+          <div class="editor-actions">
+            <button type="button" id="pe-cancel" class="btn btn--sm">ยกเลิก</button>
+            <button type="submit" class="btn btn--primary btn--sm">บันทึกพาร์ทเนอร์</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tab 6: GitHub Sync & Backup -->
+      <section class="tab-panel" id="panel-github" role="tabpanel" aria-labelledby="tab-github" hidden>
+        <h1 class="panel-heading">เชื่อมต่อ GitHub &amp; เผยแพร่</h1>
+        <p class="panel-sub">บันทึกการเปลี่ยนแปลงทั้งหมดลงไฟล์ <code>data/site-data.json</code> บน GitHub Repository ของคุณโดยตรง</p>
+
+        <div class="control-card">
+          <h3>ตั้งค่า GitHub Repository</h3>
+          <p>
+            ใช้ <strong>Fine-Grained Personal Access Token</strong> (สิทธิ์ <code>Contents: Read and write</code> เฉพาะ Repo นี้)
+            Token จะเก็บไว้เฉพาะใน <code>sessionStorage</code> ของเบราว์เซอร์นี้เท่านั้น
+          </p>
+          <form id="github-form" class="form-grid" novalidate>
+            <div class="field">
+              <label for="gh-owner">GitHub Username / Owner</label>
+              <input type="text" id="gh-owner" required placeholder="your-username" data-error="gh-owner-err">
+              <div id="gh-owner-err" class="error-msg">กรุณากรอก GitHub Username</div>
+            </div>
+            <div class="field">
+              <label for="gh-repo">Repository Name</label>
+              <input type="text" id="gh-repo" required placeholder="yuunawa-hub" data-error="gh-repo-err">
+              <div id="gh-repo-err" class="error-msg">กรุณากรอกชื่อ Repository</div>
+            </div>
+            <div class="field">
+              <label for="gh-branch">Branch</label>
+              <input type="text" id="gh-branch" required value="main">
+            </div>
+            <div class="field">
+              <label for="gh-token">GitHub Personal Access Token</label>
+              <input type="password" id="gh-token" required autocomplete="off" placeholder="github_pat_..." data-error="gh-token-err">
+              <div id="gh-token-err" class="error-msg">กรุณากรอก GitHub Token</div>
+            </div>
+          </form>
+          <div class="sync-actions">
+            <button type="button" id="gh-test-btn" class="btn">ทดสอบการเชื่อมต่อ</button>
+            <button type="button" id="gh-publish-btn" class="btn btn--accent">บันทึกและเผยแพร่ขึ้น GitHub</button>
+          </div>
+          <div id="gh-status-banner" class="status-banner" role="status"></div>
+        </div>
+
+        <div class="control-card">
+          <h3>สำรองข้อมูล / นำเข้าไฟล์ JSON</h3>
+          <p>ดาวน์โหลดไฟล์ <code>site-data.json</code> ไปวางทับใน Repo เอง หรือรีเซ็ต Draft กลับเป็นค่าเดิม</p>
+          <div class="sync-actions">
+            <button type="button" id="export-json-btn" class="btn">ดาวน์โหลด site-data.json</button>
+            <label class="btn" style="margin:0;">
+              นำเข้าไฟล์ JSON
+              <input type="file" id="import-json-input" accept="application/json" hidden>
+            </label>
+            <button type="button" id="reset-draft-btn" class="btn btn--danger">ล้าง Draft กลับเป็นค่าเดิม</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/admin.js"></script>
+</body>
+</html>
